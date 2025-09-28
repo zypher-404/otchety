@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PR Система Отчетности</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff2d95;
+            --neon-purple: #8a2be2;
+            --dark-bg: #0a0a1a;
+            --dark-card: rgba(13, 13, 36, 0.8);
+            --glass-bg: rgba(20, 20, 50, 0.5);
+            --hk-color: #ff2d95;
+            --fk-color: #4cd964;
+        }
+        
+        body {
+            background: var(--dark-bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(90px);
+            opacity: 0.2;
+        }
+        
+        body::before {
+            background: var(--neon-blue);
+            top: -100px;
+            left: -100px;
+        }
+        
+        body::after {
+            background: var(--neon-pink);
+            bottom: -100px;
+            right: -100px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(10, 10, 30, 0.8),
+                        0 0 40px rgba(0, 255, 255, 0.1),
+                        0 0 60px rgba(255, 45, 149, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 2;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            z-index: -1;
+            background: linear-gradient(45deg, var(--neon-blue), transparent, var(--neon-pink));
+            border-radius: 22px;
+            animation: borderAnimation 3s linear infinite;
+        }
+        
+        @keyframes borderAnimation {
+            0% { opacity: 0.2; }
+            50% { opacity: 0.7; }
+            100% { opacity: 0.2; }
+        }
+        
+        .admin-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .admin-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 45, 149, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .admin-btn:hover {
+            transform: rotate(15deg) scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 45, 149, 0.8);
+        }
+        
+        .auth-section, .report-section, .admin-section, .register-section {
+            padding: 30px;
+        }
+        
+        .report-section, .admin-section, .register-section {
+            display: none;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            font-weight: 600;
+            position: relative;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        h1:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-pink));
+            margin: 10px auto 0;
+            border-radius: 3px;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ccc;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #fff;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--neon-blue);
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.7);
+        }
+        
+        .file-upload {
+            position: relative;
+            margin-top: 10px;
+        }
+        
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-label:hover {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: var(--neon-blue);
+            color: #fff;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .preview-item button {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #ff4757;
+            color: white;
+            border: none;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.7);
+        }
+        
+        .success-message {
+            background: rgba(76, 217, 100, 0.2);
+            color: #4cd964;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid rgba(76, 217, 100, 0.3);
+            box-shadow: 0 0 10px rgba(76, 217, 100, 0.2);
+        }
+        
+        .error-message {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.2);
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 15px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+        
+        .profile-info h2 {
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        
+        .profile-info p {
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .points-badge {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: auto;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .admin-reports {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .report-item {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--neon-purple);
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .report-user {
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .report-role {
+            color: #aaa;
+            font-size: 14px;
+        }
+        
+        .report-content {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-approve {
+            background: linear-gradient(135deg, #4cd964, #2ecc71);
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            box-shadow: 0 0 10px rgba(76, 217, 100, 0.5);
+        }
+        
+        .btn-reject {
+            background: linear-gradient(135deg, #ff4757, #e84118);
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+        }
+        
+        .admin-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            text-align: center;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            margin: 10px;
+            min-width: 120px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        .hk-pr-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 45, 149, 0.5);
+        }
+        
+        .user-points-header {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .vk-link {
+            color: #4a76a8;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .vk-link:hover {
+            text-decoration: underline;
+        }
+        
+        .community-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .hk-badge {
+            background: var(--hk-color);
+            color: white;
+        }
+        
+        .fk-badge {
+            background: var(--fk-color);
+            color: white;
+        }
+        
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .auth-section, .report-section, .admin-section, .register-section {
+                padding: 20px;
+            }
+            
+            .admin-stats {
+                flex-direction: column;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .points-badge {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            
+            .report-actions {
+                flex-direction: column;
+            }
+            
+            body::before, body::after {
+                width: 200px;
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 24px;
+            }
+            
+            .admin-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            input, textarea, select, button {
+                padding: 12px;
+            }
+            
+            .user-points-header, .hk-pr-badge {
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-panel">
+        <div class="admin-btn" onclick="toggleAdminPanel()">
+            <i class="fas fa-user-cog"></i>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="hk-pr-badge" id="adminBadge" style="display: none;">HK PR SYSTEM</div>
+        <div class="user-points-header" id="userPointsHeader" style="display: none;">0 баллов</div>
+        
+        <div class="auth-section" id="authSection">
+            <h1>PR Система Отчетности</h1>
+            <div class="error-message" id="authError"></div>
+            <div class="input-group">
+                <label for="login">Логин</label>
+                <input type="text" id="login" placeholder="Введите ваш логин">
+            </div>
+            <div class="input-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" placeholder="Введите ваш пароль">
+            </div>
+            <button onclick="loginUser()">Войти</button>
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="color: #aaa;">Нет аккаунта? <a href="#" onclick="showRegisterForm()" style="color: var(--neon-blue); text-decoration: none;">Зарегистрироваться</a></p>
+            </div>
+        </div>
+        
+        <div class="register-section" id="registerSection">
+            <h1>Регистрация аккаунта</h1>
+            <div class="error-message" id="registerError"></div>
+            <div class="input-group">
+                <label for="regLogin">Логин</label>
+                <input type="text" id="regLogin" placeholder="Придумайте логин">
+            </div>
+            <div class="input-group">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" placeholder="Придумайте пароль">
+            </div>
+            <div class="input-group">
+                <label for="regName">Ваше имя</label>
+                <input type="text" id="regName" placeholder="Введите ваше имя">
+            </div>
+            <div class="input-group">
+                <label for="regCommunity">Сообщество</label>
+                <select id="regCommunity" required>
+                    <option value="" disabled selected>Выберите сообщество</option>
+                    <option value="HK">HK</option>
+                    <option value="FK">FK</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="regVK">Ваш профиль ВКонтакте</label>
+                <input type="text" id="regVK" placeholder="vk.com/username или vk.ru/username" required>
+                <small style="color: #aaa; display: block; margin-top: 5px;">Профиль должен начинаться с vk.com/ или vk.ru/</small>
+            </div>
+            <button onclick="registerUser()">Зарегистрироваться</button>
+            <div style="text-align: center; margin-top: 20px;">
+                <p style="color: #aaa;">Уже есть аккаунт? <a href="#" onclick="showLoginForm()" style="color: var(--neon-blue); text-decoration: none;">Войти</a></p>
+            </div>
+        </div>
+        
+        <div class="report-section" id="reportSection">
+            <div class="profile-header">
+                <div class="profile-avatar" id="userAvatar">ID</div>
+                <div class="profile-info">
+                    <h2 id="userName">Пользователь</h2>
+                    <p id="userRole">Должность</p>
+                </div>
+                <div class="points-badge" id="userPoints">0 баллов</div>
+            </div>
+            
+            <h1>Форма отчета редактора</h1>
+            <div class="success-message" id="successMessage">Отчет успешно отправлен!</div>
+            
+            <form id="reportForm">
+                <div class="input-group">
+                    <label for="position">Ваша должность</label>
+                    <select id="position" required>
+                        <option value="" disabled selected>Выберите должность</option>
+                        <option value="Главный редактор">Главный редактор</option>
+                        <option value="Админ чата">Админ чата</option>
+                        <option value="Редактор">Редактор</option>
+                        <option value="Следящий редактор">Следящий редактор</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="workDone">Что вы сделали</label>
+                    <textarea id="workDone" placeholder="Опишите выполненную работу..." required></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label>Доказательства (фотографии, скриншоты)</label>
+                    <div class="file-upload">
+                        <label class="file-upload-label" for="fileInput"><i class="fas fa-cloud-upload-alt"></i> Добавить файлы</label>
+                        <input type="file" id="fileInput" multiple accept="image/*">
+                    </div>
+                    
+                    <div class="preview-container" id="previewContainer"></div>
+                </div>
+                
+                <button type="submit"><i class="fas fa-paper-plane"></i> Отправить отчет</button>
+            </form>
+        </div>
+        
+        <div class="admin-section" id="adminSection">
+            <h1>Панель управления HK PR</h1>
+            
+            <div class="admin-stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalReports">0</div>
+                    <div class="stat-label">Всего отчетов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="pendingReports">0</div>
+                    <div class="stat-label">На рассмотрении</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="approvedReports">0</div>
+                    <div class="stat-label">Одобрено</div>
+                </div>
+            </div>
+            
+            <h2>Отчеты на рассмотрении</h2>
+            <div class="admin-reports" id="adminReports">
+                <!-- Здесь будут отображаться отчеты -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные пользователей (сохраняются в localStorage)
+        let users = JSON.parse(localStorage.getItem('users')) || {};
+        
+        // Данные отчетов (сохраняются в localStorage)
+        let reports = JSON.parse(localStorage.getItem('reports')) || [];
+        
+        // Текущий пользователь
+        let currentUser = null;
+        
+        // Состояние админ-панели
+        let isAdminPanelOpen = false;
+        
+        // Инициализация при загрузке
+        window.onload = function() {
+            // Проверяем, есть ли сохраненный пользователь
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = savedUser;
+                if (currentUser === 'ADHKPANEL') {
+                    showAdminPanel();
+                    isAdminPanelOpen = true;
+                } else if (users[currentUser]) {
+                    showReportSection();
+                    updateUserProfile();
+                }
+            }
+        };
+        
+        // Показать форму регистрации
+        function showRegisterForm() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+        }
+        
+        // Показать форму входа
+        function showLoginForm() {
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('authSection').style.display = 'block';
+        }
+        
+        // Регистрация пользователя
+        function registerUser() {
+            const login = document.getElementById('regLogin').value;
+            const password = document.getElementById('regPassword').value;
+            const name = document.getElementById('regName').value;
+            const community = document.getElementById('regCommunity').value;
+            const vkProfile = document.getElementById('regVK').value;
+            const errorElement = document.getElementById('registerError');
+            
+            if (!login || !password || !name || !community || !vkProfile) {
+                errorElement.textContent = 'Все поля обязательны для заполнения!';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (users[login]) {
+                errorElement.textContent = 'Пользователь с таким логином уже существует!';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (!vkProfile.startsWith('vk.com/') && !vkProfile.startsWith('vk.ru/')) {
+                errorElement.textContent = 'Профиль ВКонтакте должен начинаться с vk.com/ или vk.ru/';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // Создаем нового пользователя
+            users[login] = {
+                password: password,
+                name: name,
+                community: community,
+                vkProfile: vkProfile,
+                role: 'Новый пользователь',
+                points: 0
+            };
+            
+            // Сохраняем в localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Автоматически входим под новым пользователем
+            currentUser = login;
+            localStorage.setItem('currentUser', currentUser);
+            
+            showReportSection();
+            updateUserProfile();
+        }
+        
+        // Вход пользователя
+        function loginUser() {
+            const login = document.getElementById('login').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('authError');
+            
+            if (login === 'ADHKPANEL' && password === 'ADHKPANEL') {
+                currentUser = 'ADHKPANEL';
+                localStorage.setItem('currentUser', currentUser);
+                showAdminPanel();
+                isAdminPanelOpen = true;
+                return;
+            }
+            
+            if (!users[login]) {
+                errorElement.textContent = 'Пользователь с таким логином не найден!';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (users[login].password !== password) {
+                errorElement.textContent = 'Неверный пароль!';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            currentUser = login;
+            localStorage.setItem('currentUser', currentUser);
+            
+            showReportSection();
+            updateUserProfile();
+            isAdminPanelOpen = false;
+        }
+        
+        // Показать раздел отчетов
+        function showReportSection() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'none';
+            document.getElementById('reportSection').style.display = 'block';
+            document.getElementById('userPointsHeader').style.display = 'block';
+            document.getElementById('adminBadge').style.display = 'none';
+            isAdminPanelOpen = false;
+        }
+        
+        // Показать админ-панель
+        function showAdminPanel() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('reportSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'block';
+            document.getElementById('adminBadge').style.display = 'block';
+            document.getElementById('userPointsHeader').style.display = 'none';
+            updateAdminPanel();
+            isAdminPanelOpen = true;
+        }
+        
+        // Обновление профиля пользователя
+        function updateUserProfile() {
+            if (currentUser && users[currentUser]) {
+                const user = users[currentUser];
+                document.getElementById('userAvatar').textContent = user.name.substring(0, 2);
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('userRole').textContent = user.role;
+                document.getElementById('userPoints').textContent = user.points + ' баллов';
+                document.getElementById('userPointsHeader').textContent = user.points + ' баллов';
+            }
+        }
+        
+        // Переключение админ-панели
+        function toggleAdminPanel() {
+            if (isAdminPanelOpen) {
+                // Если админ-панель открыта, переключаемся на отчеты
+                if (currentUser && currentUser !== 'ADHKPANEL' && users[currentUser]) {
+                    showReportSection();
+                } else {
+                    showLoginForm();
+                }
+            } else {
+                // Если админ-панель закрыта, пытаемся ее открыть
+                if (currentUser === 'ADHKPANEL') {
+                    showAdminPanel();
+                } else {
+                    const password = prompt('Введите пароль админ-панели:');
+                    if (password === 'ADHKPANEL') {
+                        currentUser = 'ADHKPANEL';
+                        localStorage.setItem('currentUser', currentUser);
+                        showAdminPanel();
+                    } else if (password) {
+                        alert('Неверный пароль админ-панели!');
+                    }
+                }
+            }
+        }
+        
+        // Обновление админ-панели
+        function updateAdminPanel() {
+            const totalReports = reports.length;
+            const pendingReports = reports.filter(r => r.status === 'pending').length;
+            const approvedReports = reports.filter(r => r.status === 'approved').length;
+            
+            document.getElementById('totalReports').textContent = totalReports;
+            document.getElementById('pendingReports').textContent = pendingReports;
+            document.getElementById('approvedReports').textContent = approvedReports;
+            
+            // Очистка контейнера отчетов
+            const reportsContainer = document.getElementById('adminReports');
+            reportsContainer.innerHTML = '';
+            
+            // Добавление отчетов
+            reports.forEach(report => {
+                if (report.status === 'pending') {
+                    const user = Object.values(users).find(u => u.vkProfile === report.vkProfile);
+                    const community = user ? user.community : 'Неизвестно';
+                    
+                    const reportElement = document.createElement('div');
+                    reportElement.classList.add('report-item');
+                    reportElement.innerHTML = `
+                        <div class="report-header">
+                            <div>
+                                <div class="report-user">
+                                    <a href="https://${report.vkProfile}" target="_blank" class="vk-link">${report.vkProfile}</a>
+                                    <span class="community-badge ${community === 'HK' ? 'hk-badge' : 'fk-badge'}">${community}</span>
+                                </div>
+                                <div class="report-role">${report.role}</div>
+                            </div>
+                        </div>
+                        <div class="report-content">
+                            ${report.content}
+                        </div>
+                        <div class="report-actions">
+                            <button class="btn-approve" onclick="approveReport(${report.id})">Одобрить (+5 баллов)</button>
+                            <button class="btn-reject" onclick="rejectReport(${report.id})">Отклонить</button>
+                        </div>
+                    `;
+                    reportsContainer.appendChild(reportElement);
+                }
+            });
+            
+            if (reportsContainer.innerHTML === '') {
+                reportsContainer.innerHTML = '<p>Нет отчетов на рассмотрении</p>';
+            }
+        }
+        
+        // Одобрение отчета
+        function approveReport(reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (report) {
+                report.status = 'approved';
+                // Начисляем баллы пользователю
+                const userLogin = Object.keys(users).find(login => users[login].vkProfile === report.vkProfile);
+                if (userLogin && users[userLogin]) {
+                    users[userLogin].points += 5;
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+                localStorage.setItem('reports', JSON.stringify(reports));
+                alert('Отчет одобрен! Пользователь получил 5 баллов.');
+                updateAdminPanel();
+            }
+        }
+        
+        // Отклонение отчета
+        function rejectReport(reportId) {
+            const report = reports.find(r => r.id === reportId);
+            if (report) {
+                report.status = 'rejected';
+                localStorage.setItem('reports', JSON.stringify(reports));
+                alert('Отчет отклонен.');
+                updateAdminPanel();
+            }
+        }
+        
+        // Предпросмотр загруженных изображений
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        
+        fileInput.addEventListener('change', function() {
+            previewContainer.innerHTML = '';
+            
+            for (const file of fileInput.files) {
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const previewItem = document.createElement('div');
+                        previewItem.classList.add('preview-item');
+                        
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        
+                        const removeBtn = document.createElement('button');
+                        removeBtn.innerHTML = '×';
+                        removeBtn.onclick = function() {
+                            previewItem.remove();
+                        };
+                        
+                        previewItem.appendChild(img);
+                        previewItem.appendChild(removeBtn);
+                        previewContainer.appendChild(previewItem);
+                    }
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+        });
+        
+        // Обработка отправки формы
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!currentUser || currentUser === 'ADHKPANEL') {
+                alert('Пожалуйста, войдите в систему как пользователь!');
+                showLoginForm();
+                return;
+            }
+            
+            const role = document.getElementById('position').value;
+            const workDone = document.getElementById('workDone').value;
+            
+            // Создаем новый отчет
+            const newReport = {
+                id: reports.length > 0 ? Math.max(...reports.map(r => r.id)) + 1 : 1,
+                userId: currentUser,
+                vkProfile: users[currentUser].vkProfile,
+                role: role,
+                content: workDone,
+                status: 'pending',
+                proof: [] // В реальном приложении здесь были бы загруженные файлы
+            };
+            
+            reports.push(newReport);
+            localStorage.setItem('reports', JSON.stringify(reports));
+            
+            // Обновляем баллы в заголовке
+            updateUserProfile();
+            
+            // Показываем сообщение об успехе
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            
+            // Очистка формы
+            document.getElementById('position').value = '';
+            document.getElementById('workDone').value = '';
+            previewContainer.innerHTML = '';
+            
+            // Скрыть сообщение об успехе через 3 секунды
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
